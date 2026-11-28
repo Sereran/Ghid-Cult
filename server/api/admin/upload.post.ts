@@ -5,16 +5,6 @@ import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3'
 export default defineEventHandler(async (event) => {
     requireAdmin(event)
 
-    const s3Client = new S3Client({
-    endpoint: process.env.ENDPOINT,
-    region: process.env.REGION || 'eu-west-1',
-    credentials: {
-        accessKeyId: process.env.ACCESS_KEY_ID || '',
-        secretAccessKey: process.env.SECRET_ACCESS_KEY || '',
-    },
-    forcePathStyle: true,
-    })
-
     // Read multipart form data
     const form = await readMultipartFormData(event)
 
@@ -33,19 +23,36 @@ export default defineEventHandler(async (event) => {
         })
     }
 
+    // Clean filename and make it unique
+    const sanitizedName = file.filename.replace(/[^\w.-]/g, '_').toLowerCase()
+    const fileNameWithTimestamp = `${Date.now()}-${sanitizedName}`
+
     const bucketName = process.env.BUCKET
     const endpoint = process.env.ENDPOINT
 
+    // Local fallback when Railway Bucket is offline
     if (!bucketName || !endpoint) {
-        throw createError({
-            statusCode: 500,
-            statusMessage: 'Railway Bucket environment variables are not configured.',
-        })
+        const uploadDir = path.join(process.cwd(), 'public', 'uploads')
+        await fs.mkdir(uploadDir, { recursive: true })
+        await fs.writeFile(path.join(uploadDir, fileNameWithTimestamp), file.data)
+
+        return {
+            success: true,
+            url: `/uploads/${fileNameWithTimestamp}`,
+        }
     }
 
-    // Clean filename and make it unique
-    const sanitizedName = file.filename.replace(/[^\w.-]/g, '_').toLowerCase()
-    const uniqueFilename = `uploads/${Date.now()}-${sanitizedName}`
+    const s3Client = new S3Client({
+        endpoint,
+        region: process.env.REGION || 'eu-west-1',
+        credentials: {
+            accessKeyId: process.env.ACCESS_KEY_ID || '',
+            secretAccessKey: process.env.SECRET_ACCESS_KEY || '',
+        },
+        forcePathStyle: true,
+    })
+
+    const uniqueFilename = `uploads/${fileNameWithTimestamp}`
 
     // Upload binary data to Bucket
     await s3Client.send(
@@ -58,11 +65,8 @@ export default defineEventHandler(async (event) => {
         })
     )
 
-    // Build the public web URL
-    const publicUrl = `/api/images/${uniqueFilename}`
-
     return {
         success: true,
-        url: publicUrl,
+        url: `/api/images/${uniqueFilename}`,
     }
 })

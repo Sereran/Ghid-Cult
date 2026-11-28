@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { reactive, ref, computed } from 'vue'
-import { ArrowLeft, Loader2, ChevronDown, ChevronUp, Upload, X } from '@lucide/vue'
+import { ArrowLeft, Loader2, ChevronDown, ChevronUp } from '@lucide/vue'
 import { BLOG_CATEGORIES } from '~/data/blog'
 
 definePageMeta({ layout: 'admin' })
@@ -12,9 +12,7 @@ const { data: toursData } = await useFetch<{ success: boolean; tours: any[] }>('
 const availableTours = computed(() => toursData.value?.tours || [])
 
 const submitting = ref(false)
-const uploading = ref(false)
 const showMetaSettings = ref(true)
-const fileInputRef = ref<HTMLInputElement | null>(null)
 
 const form = reactive({
   title: '',
@@ -28,30 +26,6 @@ const form = reactive({
   isFeatured: false,
   status: 'PUBLISHED' as 'PUBLISHED' | 'DRAFT',
 })
-
-// Handle file selection and upload
-const handleFileUpload = async (event: Event) => {
-  const target = event.target as HTMLInputElement
-  const file = target.files?.[0]
-  if (!file) return
-
-  uploading.value = true
-  const formData = new FormData()
-  formData.append('file', file)
-
-  try {
-    const res = await $fetch<{ success: boolean; url: string }>('/api/admin/upload', {
-      method: 'POST',
-      body: formData,
-    })
-    form.imageUrl = res.url
-  } catch (err: any) {
-    alert(err.data?.statusMessage || 'Failed to upload image.')
-  } finally {
-    uploading.value = false
-    target.value = ''
-  }
-}
 
 const saveArticle = async () => {
   if (!form.title || !form.imageUrl || !form.shortDescription || !form.content) {
@@ -182,51 +156,11 @@ const saveArticle = async () => {
         <!-- Header Image Upload and Tour Link -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs uppercase tracking-wider text-white/40 mb-1.5 font-semibold">Header Image *</label>
-            
-            <input
-              ref="fileInputRef"
-              type="file"
-              accept="image/*"
-              class="hidden"
-              @change="handleFileUpload"
+            <BannerImageUploader
+              v-model="form.imageUrl"
+              :title="form.title"
+              :category="form.category"
             />
-
-            <div class="flex items-center gap-2">
-              <button
-                type="button"
-                :disabled="uploading"
-                @click="fileInputRef?.click()"
-                class="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-semibold text-white whitespace-nowrap transition-colors disabled:opacity-50"
-              >
-                <Loader2 v-if="uploading" :size="14" class="animate-spin text-emerald-400" />
-                <Upload v-else :size="14" class="text-emerald-400" />
-                {{ uploading ? 'Uploading…' : 'Upload from Device' }}
-              </button>
-
-              <span class="text-xs text-white/30 font-mono">or URL:</span>
-
-              <input 
-                v-model="form.imageUrl" 
-                type="text" 
-                required 
-                placeholder="/uploads/... or https://..."
-                class="flex-1 min-w-0 bg-[#121214] border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-emerald-400 transition-colors font-mono"
-              />
-            </div>
-
-            <!-- Preview thumbnail -->
-            <div v-if="form.imageUrl" class="mt-3 relative w-36 h-20 rounded-xl overflow-hidden border border-white/15 bg-black/40">
-              <img :src="form.imageUrl" alt="Header Preview" class="w-full h-full object-cover" />
-              <button
-                type="button"
-                @click="form.imageUrl = ''"
-                class="absolute top-1 right-1 p-1 rounded-full bg-black/70 hover:bg-rose-500 text-white transition-colors"
-                title="Remove image"
-              >
-                <X :size="12" />
-              </button>
-            </div>
           </div>
 
           <div>

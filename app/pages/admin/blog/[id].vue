@@ -106,8 +106,11 @@ const updateArticle = async () => {
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div>
-        <label class="block text-xs uppercase tracking-wider text-white/40 mb-1.5 font-semibold">Image URL *</label>
-        <input v-model="form.imageUrl" type="text" class="w-full bg-white/[0.02] border border-white/10 rounded-xl p-3 text-sm text-white outline-none focus:border-emerald-400" />
+        <BannerImageUploader
+          v-model="form.imageUrl"
+          :title="form.title"
+          :category="form.category"
+        />
       </div>
       <div>
         <label class="block text-xs uppercase tracking-wider text-white/40 mb-1.5 font-semibold">Linked Tour</label>
