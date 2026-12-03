@@ -4,12 +4,16 @@ export interface ArticleRecord {
     id: string
     slug: string
     title: string
+    titleEn?: string | null
     category: string
     imageUrl: string
     videoUrl?: string | null
     shortDescription: string
+    shortDescriptionEn?: string | null
     content: string
+    contentEn?: string | null
     quotes?: string | null
+    quotesEn?: string | null
     readTime: string
     isFeatured: boolean
     status: ArticleStatus
@@ -34,14 +38,18 @@ export interface ArticleRecord {
 
 export interface CreateArticleInput {
     title: string
+    titleEn?: string
     slug?: string
     category: string
     imageUrl: string
     videoUrl?: string
     tourId?: string
     shortDescription: string
+    shortDescriptionEn?: string
     content: string
+    contentEn?: string
     quotes?: string
+    quotesEn?: string
     isFeatured?: boolean
     status?: ArticleStatus
 }

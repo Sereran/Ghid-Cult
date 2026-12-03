@@ -30,7 +30,14 @@ const { data, pending } = await useFetch<{
   articles: ArticleRecord[]
 }>('/api/blog')
 
-const articles = computed(() => data.value?.articles || [])
+const articles = computed(() => {
+  const isEn = locale.value === 'en'
+  return (data.value?.articles || []).map((post: any) => ({
+    ...post,
+    title: (isEn && post.titleEn) || post.title,
+    shortDescription: (isEn && post.shortDescriptionEn) || post.shortDescription,
+  }))
+})
 
 // Featured Article
 const featuredArticle = computed(() => {

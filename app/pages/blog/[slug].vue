@@ -14,8 +14,28 @@ const { data, pending } = await useFetch<{
   suggestions: any[]
 }>(() => `/api/blog/${slug.value}`)
 
-const currentPost = computed(() => data.value?.article)
-const suggestions = computed(() => data.value?.suggestions || [])
+const currentPost = computed(() => {
+  const post = data.value?.article
+  if (!post) return null
+  const isEn = locale.value === 'en'
+
+  return {
+    ...post,
+    title: (isEn && post.titleEn) || post.title,
+    shortDescription: (isEn && post.shortDescriptionEn) || post.shortDescription,
+    content: (isEn && post.contentEn) || post.content,
+    quotes: (isEn && post.quotesEn) || post.quotes,
+    isTranslated: isEn ? Boolean(post.titleEn && post.contentEn) : true,
+  }
+})
+
+const suggestions = computed(() => {
+  const isEn = locale.value === 'en'
+  return (data.value?.suggestions || []).map((p: any) => ({
+    ...p,
+    title: (isEn && p.titleEn) || p.title,
+  }))
+})
 
 const formatDate = (dateStr?: string | null) => {
   if (!dateStr) return '-'
@@ -112,6 +132,13 @@ useSeoMeta({
 
           <!-- Main Article -->
           <article>
+            <!-- Fallback Notice if English translation is not yet added -->
+            <div
+              v-if="locale === 'en' && !currentPost.isTranslated"
+              class="mb-8 px-4 py-3 rounded-xl border border-amber-400/25 bg-amber-400/10 text-amber-200 text-xs font-mono"
+            >
+              This article is currently only available in Romanian.
+            </div>
             <!-- Lead Excerpt -->
             <p class="text-slate-200 text-lg sm:text-xl leading-relaxed border-l-4 border-emerald-400 pl-6 mb-10 italic">
               {{ currentPost.shortDescription }}

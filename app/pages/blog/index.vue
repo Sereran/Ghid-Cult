@@ -42,7 +42,14 @@ const { data, pending } = await useFetch<{
   watch: [activeCategory],
 })
 
-const articles = computed(() => data.value?.articles || [])
+const articles = computed(() => {
+  const isEn = locale.value === 'en'
+  return (data.value?.articles || []).map((post: any) => ({
+    ...post,
+    title: (isEn && post.titleEn) || post.title,
+    shortDescription: (isEn && post.shortDescriptionEn) || post.shortDescription,
+  }))
+})
 const availableCategories = computed(() => data.value?.categories || ['All'])
 
 // Featured Post

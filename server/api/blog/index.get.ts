@@ -13,7 +13,9 @@ export default defineEventHandler(async (event) => {
                 ? {
                     OR: [
                         { title: { contains: search, mode: 'insensitive' } },
+                        { titleEn: { contains: search, mode: 'insensitive' } },
                         { shortDescription: { contains: search, mode: 'insensitive' } },
+                        { shortDescriptionEn: { contains: search, mode: 'insensitive' } },
                     ],
                 }
                 : {}),
@@ -21,10 +23,12 @@ export default defineEventHandler(async (event) => {
         select: {
             id: true,
             title: true,
+            titleEn: true,
             slug: true,
             category: true,
             imageUrl: true,
             shortDescription: true,
+            shortDescriptionEn: true,
             readTime: true,
             isFeatured: true,
             publishedAt: true,

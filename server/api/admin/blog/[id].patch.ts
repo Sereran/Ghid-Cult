@@ -2,14 +2,18 @@ import type { ArticleStatus } from '@prisma/client'
 
 interface UpdateArticleBody {
     title?: string
+    titleEn?: string
     slug?: string
     category?: string
     imageUrl?: string
     videoUrl?: string | null
     tourId?: string | null
     shortDescription?: string
+    shortDescriptionEn?: string
     content?: string
+    contentEn?: string
     quotes?: string | null
+    quotesEn?: string | null
     readTime?: string
     isFeatured?: boolean
     status?: ArticleStatus
@@ -34,11 +38,14 @@ export default defineEventHandler(async (event) => {
 
     // Prepare update data
     if (body.title !== undefined) updateData.title = body.title.trim()
+    if (body.titleEn !== undefined) updateData.titleEn = body.titleEn?.trim() || null
     if (body.category !== undefined) updateData.category = body.category.trim()
     if (body.imageUrl !== undefined) updateData.imageUrl = body.imageUrl.trim()
     if (body.shortDescription !== undefined) updateData.shortDescription = body.shortDescription.trim()
+    if (body.shortDescriptionEn !== undefined) updateData.shortDescriptionEn = body.shortDescriptionEn?.trim() || null
     if (body.videoUrl !== undefined) updateData.videoUrl = body.videoUrl?.trim() || null
     if (body.quotes !== undefined) updateData.quotes = body.quotes?.trim() || null
+    if (body.quotesEn !== undefined) updateData.quotesEn = body.quotesEn?.trim() || null
     if (body.isFeatured !== undefined) updateData.isFeatured = Boolean(body.isFeatured)
 
     // Toggle Status
@@ -58,6 +65,11 @@ export default defineEventHandler(async (event) => {
         updateData.readTime = body.readTime || `${minutes} min read`
     } else if (body.readTime !== undefined) {
         updateData.readTime = body.readTime
+    }
+
+    if (body.contentEn !== undefined) {
+        const cleanContentEn = body.contentEn.replace(/<p><\/p>/g, '').trim()
+        updateData.contentEn = cleanContentEn ? body.contentEn : null
     }
 
     // Tour linking / unlinking

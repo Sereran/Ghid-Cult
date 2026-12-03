@@ -2,14 +2,18 @@ import type { ArticleStatus } from '@prisma/client'
 
 interface CreateArticleBody {
     title: string
+    titleEn?: string
     slug?: string
     category: string
     imageUrl: string
     videoUrl?: string
     tourId?: string
     shortDescription: string
+    shortDescriptionEn?: string
     content: string
+    contentEn?: string
     quotes?: string
+    quotesEn?: string
     readTime?: string
     isFeatured?: boolean
     status?: ArticleStatus
@@ -61,6 +65,7 @@ export default defineEventHandler(async (event) => {
     const article = await prisma.article.create({
         data: {
             title: body.title.trim(),
+            titleEn: body.titleEn?.trim() || null,
             slug: uniqueSlug,
             category: body.category.trim(),
             imageUrl: body.imageUrl.trim(),
@@ -68,8 +73,11 @@ export default defineEventHandler(async (event) => {
             authorId: admin.userId || null,
             tourId: body.tourId || null,
             shortDescription: body.shortDescription.trim(),
+            shortDescriptionEn: body.shortDescriptionEn?.trim() || null,
             content: body.content,
+            contentEn: body.contentEn?.replace(/<p><\/p>/g, '').trim() ? body.contentEn : null,
             quotes: body.quotes?.trim() || null,
+            quotesEn: body.quotesEn?.trim() || null,
             readTime: calculatedReadTime,
             isFeatured: body.isFeatured ?? false,
             status: body.status || 'PUBLISHED',

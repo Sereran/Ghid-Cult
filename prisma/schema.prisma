@@ -98,24 +98,28 @@ model Booking {
 }
 
 model Article {
-  id               String        @id @default(uuid())
-  slug             String        @unique
-  title            String
-  category         String
-  imageUrl         String
-  videoUrl         String?
-  authorId         String?
-  tourId           String?
-  shortDescription String
-  content          String        @db.Text
-  quotes           String?
-  readTime         String        @default("5 min read")
-  isFeatured       Boolean       @default(false)
-  status           ArticleStatus @default(PUBLISHED)
-  publishedAt      DateTime      @default(now())
-  createdAt        DateTime      @default(now())
-  updatedAt        DateTime      @updatedAt
+  id                 String        @id @default(uuid())
+  slug               String        @unique
+  title              String
+  titleEn            String?
+  category           String
+  imageUrl           String
+  videoUrl           String?
+  authorId           String?
+  tourId             String?
+  shortDescription   String
+  shortDescriptionEn String?
+  content            String        @db.Text
+  contentEn          String?       @db.Text
+  quotes             String?
+  quotesEn           String?
+  readTime           String        @default("5 min read")
+  isFeatured         Boolean       @default(false)
+  status             ArticleStatus @default(PUBLISHED)
+  publishedAt        DateTime      @default(now())
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
 
-  author           User?         @relation(fields: [authorId], references: [id], onDelete: SetNull)
-  tour             Tour?         @relation(fields: [tourId], references: [id], onDelete: SetNull)
+  author             User?         @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  tour               Tour?         @relation(fields: [tourId], references: [id], onDelete: SetNull)
 }
